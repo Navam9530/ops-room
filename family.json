@@ -1,0 +1,181 @@
+{
+  "$schema": "https://agentsmp.com/schemas/family/v1.json",
+  "schemaVersion": 1,
+  "familyVersion": "0.1.0",
+  "agents": {
+    "id": "commander",
+    "name": "Incident Commander",
+    "description": "Runs an incident from the first alert to closure: has it triaged, investigated and communicated, and keeps the timeline.",
+    "mcps": [
+      {
+        "id": "incidents",
+        "managedBy": "harness",
+        "transport": "http",
+        "command": "python3",
+        "args": [
+          "server.py",
+          "--port",
+          "8733"
+        ],
+        "cwd": "incidents",
+        "url": "http://127.0.0.1:8733/mcp"
+      }
+    ],
+    "skills": [
+      {
+        "id": "postmortem-template"
+      }
+    ],
+    "hooks": [
+      {
+        "id": "pager",
+        "event": "turnEnd",
+        "action": "bash page.sh",
+        "cwd": "pager",
+        "env": [
+          "PAGER_URL"
+        ]
+      },
+      {
+        "id": "chat-stamp",
+        "event": "agentEnd",
+        "action": "date -u +%FT%TZ >> \"${TMPDIR:-/tmp}/ops-room-chats.log\""
+      }
+    ],
+    "sub-agents": [
+      {
+        "id": "triage",
+        "name": "Triage Lead",
+        "description": "Decides how serious an incident is and who owns it. Call it first, with the alert.",
+        "mcps": [],
+        "skills": [],
+        "hooks": [],
+        "sub-agents": [
+          {
+            "id": "severity-rater",
+            "name": "Severity Rater",
+            "description": "Rates severity from impact and number of users. Call it with the facts of the alert.",
+            "mcps": [],
+            "skills": [
+              {
+                "id": "severity-matrix"
+              }
+            ],
+            "hooks": [],
+            "sub-agents": []
+          },
+          {
+            "id": "router",
+            "name": "Router",
+            "description": "Chooses the on-call owner for an incident. Call it once the severity is known.",
+            "mcps": [],
+            "skills": [],
+            "hooks": [],
+            "sub-agents": []
+          }
+        ]
+      },
+      {
+        "id": "investigation",
+        "name": "Investigation Lead",
+        "description": "Finds the cause of an incident from logs, metrics and recent changes.",
+        "mcps": [
+          {
+            "id": "runbooks",
+            "managedBy": "harness",
+            "transport": "stdio",
+            "command": "python3",
+            "args": [
+              "server.py"
+            ],
+            "cwd": "runbooks"
+          }
+        ],
+        "skills": [],
+        "hooks": [
+          {
+            "id": "compact-pre",
+            "event": "preCompact",
+            "action": "python3 compact.py pre",
+            "cwd": "compaction"
+          },
+          {
+            "id": "compact-post",
+            "event": "postCompact",
+            "action": "python3 compact.py post",
+            "cwd": "compaction"
+          }
+        ],
+        "sub-agents": [
+          {
+            "id": "log-analyst",
+            "name": "Log Analyst",
+            "description": "Reads logs for error patterns. Call it with a service name and a time window.",
+            "mcps": [],
+            "skills": [
+              {
+                "id": "log-grep"
+              }
+            ],
+            "hooks": [],
+            "sub-agents": []
+          },
+          {
+            "id": "metrics-analyst",
+            "name": "Metrics Analyst",
+            "description": "Reads metric trends. Call it with a metric and its recent values.",
+            "mcps": [],
+            "skills": [
+              {
+                "id": "trend-check"
+              }
+            ],
+            "hooks": [],
+            "sub-agents": []
+          },
+          {
+            "id": "change-auditor",
+            "name": "Change Auditor",
+            "description": "Checks what changed shortly before the problem began: deploys, config and flags. Call it with the start time.",
+            "mcps": [],
+            "skills": [],
+            "hooks": [],
+            "sub-agents": []
+          }
+        ]
+      },
+      {
+        "id": "comms",
+        "name": "Communications Lead",
+        "description": "Writes the updates that people outside the team read. Call it whenever the status changes.",
+        "mcps": [],
+        "skills": [],
+        "hooks": [],
+        "sub-agents": [
+          {
+            "id": "status-writer",
+            "name": "Status Writer",
+            "description": "Writes the public status page update. Call it with the current status.",
+            "mcps": [],
+            "skills": [
+              {
+                "id": "status-update-style"
+              }
+            ],
+            "hooks": [],
+            "sub-agents": []
+          },
+          {
+            "id": "stakeholder-liaison",
+            "name": "Stakeholder Liaison",
+            "description": "Writes updates for executives and customers. Call it with the status and the impact.",
+            "mcps": [],
+            "skills": [],
+            "hooks": [],
+            "sub-agents": []
+          }
+        ]
+      }
+    ]
+  }
+}
