@@ -1,11 +1,11 @@
 {
   "$schema": "https://agentsmp.com/schemas/family/v1.json",
   "schemaVersion": 1,
-  "familyVersion": "0.2.0",
+  "familyVersion": "0.2.1",
   "agents": {
     "id": "commander",
     "name": "Incident Commander",
-    "description": "Runs an incident from the first alert to closure: has it triaged, investigated and communicated, and keeps the timeline.",
+    "description": "Runs an incident from the initial alert to closure: has it triaged, investigated and communicated, and keeps the timeline.",
     "mcps": [
       {
         "id": "incidents",
