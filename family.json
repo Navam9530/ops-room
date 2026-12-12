@@ -1,7 +1,7 @@
 {
   "$schema": "https://agentsmp.com/schemas/family/v1.json",
   "schemaVersion": 1,
-  "familyVersion": "0.1.0",
+  "familyVersion": "0.2.0",
   "agents": {
     "id": "commander",
     "name": "Incident Commander",
@@ -19,6 +19,23 @@
         ],
         "cwd": "incidents",
         "url": "http://127.0.0.1:8733/mcp"
+      },
+      {
+        "id": "chrome-devtools",
+        "managedBy": "harness",
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "chrome-devtools-mcp@latest"
+        ],
+        "serverEnv": []
+      },
+      {
+        "id": "notion",
+        "managedBy": "external",
+        "url": "https://mcp.notion.com/mcp",
+        "clientHeaders": []
       }
     ],
     "skills": [
