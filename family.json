@@ -1,7 +1,7 @@
 {
   "$schema": "https://agentsmp.com/schemas/family/v1.json",
   "schemaVersion": 1,
-  "familyVersion": "0.2.1",
+  "familyVersion": "0.2.2",
   "agents": {
     "id": "commander",
     "name": "Incident Commander",
@@ -13,12 +13,9 @@
         "transport": "http",
         "command": "python3",
         "args": [
-          "server.py",
-          "--port",
-          "8733"
+          "server.py"
         ],
-        "cwd": "incidents",
-        "url": "http://127.0.0.1:8733/mcp"
+        "cwd": "incidents"
       },
       {
         "id": "chrome-devtools",
@@ -28,14 +25,12 @@
         "args": [
           "-y",
           "chrome-devtools-mcp@latest"
-        ],
-        "serverEnv": []
+        ]
       },
       {
         "id": "notion",
         "managedBy": "external",
-        "url": "https://mcp.notion.com/mcp",
-        "clientHeaders": []
+        "url": "https://mcp.notion.com/mcp"
       }
     ],
     "skills": [
@@ -64,31 +59,21 @@
         "id": "triage",
         "name": "Triage Lead",
         "description": "Decides how serious an incident is and who owns it. Call it first, with the alert.",
-        "mcps": [],
-        "skills": [],
-        "hooks": [],
         "sub-agents": [
           {
             "id": "severity-rater",
             "name": "Severity Rater",
             "description": "Rates severity from impact and number of users. Call it with the facts of the alert.",
-            "mcps": [],
             "skills": [
               {
                 "id": "severity-matrix"
               }
-            ],
-            "hooks": [],
-            "sub-agents": []
+            ]
           },
           {
             "id": "router",
             "name": "Router",
-            "description": "Chooses the on-call owner for an incident. Call it once the severity is known.",
-            "mcps": [],
-            "skills": [],
-            "hooks": [],
-            "sub-agents": []
+            "description": "Chooses the on-call owner for an incident. Call it once the severity is known."
           }
         ]
       },
@@ -108,7 +93,6 @@
             "cwd": "runbooks"
           }
         ],
-        "skills": [],
         "hooks": [
           {
             "id": "compact-pre",
@@ -128,36 +112,26 @@
             "id": "log-analyst",
             "name": "Log Analyst",
             "description": "Reads logs for error patterns. Call it with a service name and a time window.",
-            "mcps": [],
             "skills": [
               {
                 "id": "log-grep"
               }
-            ],
-            "hooks": [],
-            "sub-agents": []
+            ]
           },
           {
             "id": "metrics-analyst",
             "name": "Metrics Analyst",
             "description": "Reads metric trends. Call it with a metric and its recent values.",
-            "mcps": [],
             "skills": [
               {
                 "id": "trend-check"
               }
-            ],
-            "hooks": [],
-            "sub-agents": []
+            ]
           },
           {
             "id": "change-auditor",
             "name": "Change Auditor",
-            "description": "Checks what changed shortly before the problem began: deploys, config and flags. Call it with the start time.",
-            "mcps": [],
-            "skills": [],
-            "hooks": [],
-            "sub-agents": []
+            "description": "Checks what changed shortly before the problem began: deploys, config and flags. Call it with the start time."
           }
         ]
       },
@@ -165,31 +139,21 @@
         "id": "comms",
         "name": "Communications Lead",
         "description": "Writes the updates that people outside the team read. Call it whenever the status changes.",
-        "mcps": [],
-        "skills": [],
-        "hooks": [],
         "sub-agents": [
           {
             "id": "status-writer",
             "name": "Status Writer",
             "description": "Writes the public status page update. Call it with the current status.",
-            "mcps": [],
             "skills": [
               {
                 "id": "status-update-style"
               }
-            ],
-            "hooks": [],
-            "sub-agents": []
+            ]
           },
           {
             "id": "stakeholder-liaison",
             "name": "Stakeholder Liaison",
-            "description": "Writes updates for executives and customers. Call it with the status and the impact.",
-            "mcps": [],
-            "skills": [],
-            "hooks": [],
-            "sub-agents": []
+            "description": "Writes updates for executives and customers. Call it with the status and the impact."
           }
         ]
       }
